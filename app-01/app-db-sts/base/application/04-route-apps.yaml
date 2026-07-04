@@ -1,0 +1,15 @@
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  creationTimestamp: null
+  name: famous-quotes
+  namespace: ns-stateful-demo
+spec:
+  host: cp.apps.ocp4.example.com
+  port:
+    targetPort: 8000
+  to:
+    kind: "Service"
+    name: famous-quotes
+    weight: null
+status: {}

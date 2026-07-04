@@ -1,0 +1,61 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: mysql
+  namespace: ns-stateful-demo
+spec:
+  serviceName: "mysql"
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mysql
+  template:
+    metadata:
+      labels:
+        app: mysql
+    spec:
+      containers:
+      - env:
+        - name: MYSQL_DATABASE
+          valueFrom:
+            secretKeyRef:
+              key: MYSQL_DATABASE
+              name: mysql
+        - name: MYSQL_ROOT_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              key: MYSQL_ROOT_PASSWORD
+              name: mysql
+        - name: MYSQL_USER
+          valueFrom:
+            secretKeyRef:
+              key: MYSQL_USER
+              name: mysql
+        - name: MYSQL_HOSTNAME
+          valueFrom:
+            secretKeyRef:
+              key: MYSQL_hostname
+              name: mysql
+        - name: MYSQL_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              key: MYSQL_password
+              name: mysql
+ 
+        name: mysql
+        image: quay.io/cprakash2118/rhel8-mysql-80
+        ports:
+        - containerPort: 3306
+        volumeMounts:
+        - name: mysql-persistent
+          mountPath: /var/lib/mysql/data
+  volumeClaimTemplates:
+  - metadata:
+      name: mysql-persistent
+    spec:
+      accessModes: 
+        - ReadWriteOnce
+      storageClassName: "nfs-storage"
+      resources:
+        requests:
+          storage: 1Gi
